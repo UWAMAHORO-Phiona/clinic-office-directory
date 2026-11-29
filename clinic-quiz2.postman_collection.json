@@ -1,0 +1,163 @@
+{
+  "info": {
+    "name": "Kigali Clinic - Quiz 2",
+    "description": "Postman requests for the required Parts A-D. Populate the variables with IDs and the ssNumber from the prepared Quiz 1 database before running data-dependent requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8082" },
+    { "key": "doctorId", "value": "" },
+    { "key": "specializationId", "value": "" },
+    { "key": "officeNumber", "value": "104" },
+    { "key": "patientId", "value": "" },
+    { "key": "ssNumber", "value": "" },
+    { "key": "appointmentId", "value": "" },
+    { "key": "prescriptionId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Part A - Doctors and offices",
+      "item": [
+        {
+          "name": "A1",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/doctors/{{doctorId}}/specializations/{{specializationId}}"
+          }
+        },
+        {
+          "name": "A2",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/doctors/{{doctorId}}/specializations/{{specializationId}}"
+          }
+        },
+        {
+          "name": "A3",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/offices/free"
+          }
+        },
+        {
+          "name": "A4",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/doctors/{{doctorId}}/office?officeNumber={{officeNumber}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Part B - Appointment rules",
+      "item": [
+        {
+          "name": "B1",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"appointmentDate\": \"2026-10-20\",\n  \"reason\": \"Exercise 2 booking test\",\n  \"status\": \"CANCELLED\",\n  \"patient\": { \"id\": \"{{patientId}}\" },\n  \"doctor\": { \"id\": \"{{doctorId}}\" }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/appointments/save",
+            "description": "First request should create a SCHEDULED appointment (the supplied status is ignored). Repeating it should return 409 for the duplicate."
+          }
+        },
+        {
+          "name": "B2",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/appointments/{{appointmentId}}/status?status=CONFIRMED"
+          }
+        },
+        {
+          "name": "B3",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/appointments/{{appointmentId}}/reschedule?newDate=2026-10-30"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Part C - Prescriptions",
+      "item": [
+        {
+          "name": "C1",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicineName\": \"Amoxicillin\",\n  \"dosage\": \"1 tablet\",\n  \"timesPerDay\": 3,\n  \"durationDays\": 7\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/prescriptions/appointment/{{appointmentId}}"
+          }
+        },
+        {
+          "name": "C2",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/prescriptions/appointment/{{appointmentId}}"
+          }
+        },
+        {
+          "name": "C3",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/prescriptions/patient/{{patientId}}"
+          }
+        },
+        {
+          "name": "C4",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicineName\": \"Paracetamol\",\n  \"dosage\": \"2 tablets\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/prescriptions/update/{{prescriptionId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Part D - Agenda and reports",
+      "item": [
+        {
+          "name": "D1",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/doctors/{{doctorId}}/agenda?date=2026-10-20"
+          }
+        },
+        {
+          "name": "D2",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/patients/{{ssNumber}}/upcoming"
+          }
+        },
+        {
+          "name": "D3",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/doctors/search?name=mugisha"
+          }
+        },
+        {
+          "name": "D4",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/dashboard/summary"
+          }
+        }
+      ]
+    }
+  ]
+}

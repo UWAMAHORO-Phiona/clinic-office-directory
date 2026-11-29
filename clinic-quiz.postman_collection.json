@@ -1,0 +1,275 @@
+{
+  "info": {
+    "_postman_id": "b9871a06-314f-4e46-a62f-44a5902b8b8a",
+    "name": "Kigali Clinic - JPA and JPQL",
+    "description": "Postman requests for the Kigali Clinic JPA and JPQL assignment. The collection targets the local Spring Boot app at http://localhost:8082. Some requests modify or delete data; use the documented test values and dates.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "alineId",
+      "value": "5c57f79d-2e6f-4e02-b4f7-5064cf8b237d"
+    },
+    {
+      "key": "ericId",
+      "value": "85acf434-edc2-4e37-ab0e-9ed721901c8d"
+    },
+    {
+      "key": "beataId",
+      "value": "9b85da7a-2432-4ac1-b93c-683bd044a4ef"
+    },
+    {
+      "key": "aminaId",
+      "value": "c97a06a1-45c4-4f26-a15e-6e691d4a0962"
+    },
+    {
+      "key": "claireId",
+      "value": "677c6ff9-90a0-42c6-8f29-df21e3779f99"
+    },
+    {
+      "key": "jeanId",
+      "value": "04c7bca9-8410-4aa4-a206-aafa1a9bfffd"
+    },
+    {
+      "key": "marieId",
+      "value": "6d4df6d5-930c-48b2-b60a-bc91491c9763"
+    },
+    {
+      "key": "dianeId",
+      "value": "5a52cc78-46df-4d94-97cc-7fb989bb299e"
+    }
+  ],
+  "item": [
+    {
+      "name": "Part A - Derived queries",
+      "item": [
+        {
+          "name": "A1 - Patients by last name",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/patients/by-last-name?lastName=uwase",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "patients", "by-last-name"],
+              "query": [{"key": "lastName", "value": "uwase"}]
+            }
+          }
+        },
+        {
+          "name": "A2 - Appointments by status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/by-status?status=SCHEDULED",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "appointments", "by-status"],
+              "query": [{"key": "status", "value": "SCHEDULED"}]
+            }
+          }
+        },
+        {
+          "name": "A3 - Appointments between dates",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/between?start=2026-10-01&end=2026-10-31",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "appointments", "between"],
+              "query": [
+                {"key": "start", "value": "2026-10-01"},
+                {"key": "end", "value": "2026-10-31"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "A4 - Reject duplicate active booking",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"appointmentDate\": \"2026-10-10\",\n  \"reason\": \"Duplicate booking test\",\n  \"status\": \"SCHEDULED\",\n  \"patient\": {\"id\": \"{{dianeId}}\"},\n  \"doctor\": {\"id\": \"{{alineId}}\"}\n}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/save",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "appointments", "save"]
+            },
+            "description": "Expected: HTTP 409 Conflict and 'Doctor is already booked on that date'. Aline already has an active appointment on 2026-10-10."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Part B - JPQL joins",
+      "item": [
+        {
+          "name": "B1 - Doctors by specialization (case-insensitive)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/by-specialization?name=cardiology",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "doctors", "by-specialization"],
+              "query": [{"key": "name", "value": "cardiology"}]
+            }
+          }
+        },
+        {
+          "name": "B2 - Doctors without an office",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/without-office",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "doctors", "without-office"]
+            }
+          }
+        },
+        {
+          "name": "B3 - Unused specializations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/specializations/unused",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "specializations", "unused"]
+            }
+          }
+        },
+        {
+          "name": "B4 - Patients of Eric",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/patients/of-doctor/{{ericId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "patients", "of-doctor", "{{ericId}}"]
+            }
+          }
+        },
+        {
+          "name": "B4 - Missing doctor returns required 404 message",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/patients/of-doctor/00000000-0000-0000-0000-000000000000",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "patients", "of-doctor", "00000000-0000-0000-0000-000000000000"]
+            },
+            "description": "Expected: HTTP 404 and 'The doctor with that id does not exist'."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Part C - Aggregates and bulk update",
+      "item": [
+        {
+          "name": "C1 - Appointment counts by status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/stats/by-status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "appointments", "stats", "by-status"]
+            }
+          }
+        },
+        {
+          "name": "C2 - Frequent patients (at least 3 appointments)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/patients/frequent?min=3",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "patients", "frequent"],
+              "query": [{"key": "min", "value": "3"}]
+            }
+          }
+        },
+        {
+          "name": "C3 - Busiest office",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/offices/busiest",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "offices", "busiest"]
+            }
+          }
+        },
+        {
+          "name": "C4 - Cancel Eric's appointments on a day",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/cancel-day?doctorId={{ericId}}&date=2026-11-05",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "appointments", "cancel-day"],
+              "query": [
+                {"key": "doctorId", "value": "{{ericId}}"},
+                {"key": "date", "value": "2026-11-05"}
+              ]
+            },
+            "description": "Bulk-updates Eric's non-COMPLETED appointments on 2026-11-05. This is a data-changing request."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bonus",
+      "item": [
+        {
+          "name": "Bonus - Appointments page 0",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/page?page=0&size=5&sort=appointmentDate%2Cdesc",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "appointments", "page"],
+              "query": [
+                {"key": "page", "value": "0"},
+                {"key": "size", "value": "5"},
+                {"key": "sort", "value": "appointmentDate,desc"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Bonus - Delete cancellations before October 15",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/cancelled-before?date=2026-10-15",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "appointments", "cancelled-before"],
+              "query": [{"key": "date", "value": "2026-10-15"}]
+            },
+            "description": "Deletes matching cancelled appointments. The two temporary records for the assignment test have already been deleted, so rerunning this currently returns 0 appointments deleted."
+          }
+        }
+      ]
+    }
+  ]
+}
